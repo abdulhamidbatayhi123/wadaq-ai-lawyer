@@ -17,8 +17,8 @@
 
 ---
 
-## 🎯 Developer's Note | ملاحظة المطور
-> **Why I built this:** I engineered this project to demonstrate my ability to build **production-ready AI applications**. By combining web scraping, vector databases (ChromaDB), and Large Language Models (Gemini), I created a system that doesn't just chat, but actively retrieves factual data to prevent AI hallucinations. It showcases my skills in **Full-Stack Development**, **Prompt Engineering**, and **RAG Architecture**.
+## ⚙️ Architecture Overview | بنية النظام
+This project implements a full-stack **RAG (Retrieval-Augmented Generation)** pipeline. Rather than a simple LLM wrapper, the system integrates automated data ingestion, local vector embeddings via **ChromaDB**, and the **Gemini API** for context-aware generation. The architecture is designed to strictly ground responses in verified data to eliminate AI hallucinations, all served through a lightweight **FastAPI** backend and an embeddable JS widget.
 
 ---
 
