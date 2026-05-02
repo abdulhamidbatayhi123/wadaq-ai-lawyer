@@ -3,8 +3,8 @@
 
   # ⚖️ مساعد ودق الذكي | Wadaq AI Legal Assistant
 
-  *مساعد ذكي لموسوعة ودق القانونية يعمل بتقنية RAG مع Gemini API.*<br>
-  *An AI assistant for Wadaq Legal Encyclopedia using RAG with Gemini API.*
+  *Architected and developed by **Abdulhamid Batayhi** as a demonstration of advanced AI integration.*<br>
+  *A high-performance RAG (Retrieval-Augmented Generation) system powered by Gemini API.*
 
   <br>
 
@@ -14,6 +14,11 @@
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 </div>
+
+---
+
+## 🎯 Developer's Note | ملاحظة المطور
+> **Why I built this:** I engineered this project to demonstrate my ability to build **production-ready AI applications**. By combining web scraping, vector databases (ChromaDB), and Large Language Models (Gemini), I created a system that doesn't just chat, but actively retrieves factual data to prevent AI hallucinations. It showcases my skills in **Full-Stack Development**, **Prompt Engineering**, and **RAG Architecture**.
 
 ---
 
