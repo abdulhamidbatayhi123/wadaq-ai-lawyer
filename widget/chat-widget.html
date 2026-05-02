@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد ودق الذكي - تجربة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .demo-container {
+            text-align: center;
+            color: white;
+        }
+
+        .demo-container h1 {
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .demo-container p {
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+
+        /* Chat Widget Styles */
+        #wadaq-chat-widget {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #wadaq-chat-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        #wadaq-chat-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        #wadaq-chat-toggle svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        #wadaq-chat-window {
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #wadaq-chat-window.open {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-header-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .chat-header-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chat-header-text p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-start;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            background: white;
+            color: #333;
+            align-self: flex-end;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .message.bot .sources {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .message.bot .sources-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .message.bot .source-link {
+            display: block;
+            font-size: 12px;
+            color: #667eea;
+            text-decoration: none;
+            margin: 4px 0;
+            padding: 6px 10px;
+            background: #f0f2ff;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .message.bot .source-link:hover {
+            background: #e0e4ff;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 16px;
+            align-self: flex-end;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .chat-input-container {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        #wadaq-chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            direction: rtl;
+        }
+
+        #wadaq-chat-input:focus {
+            border-color: #667eea;
+        }
+
+        #wadaq-chat-input::placeholder {
+            color: #999;
+        }
+
+        #wadaq-chat-send {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        #wadaq-chat-send:hover {
+            transform: scale(1.05);
+        }
+
+        #wadaq-chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #wadaq-chat-send svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+            transform: rotate(180deg);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-message h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .welcome-message p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            #wadaq-chat-window {
+                width: calc(100vw - 40px);
+                height: 70vh;
+                bottom: 70px;
+                right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1>🤖 مساعد ودق الذكي</h1>
+        <p>اضغط على الزر في الزاوية لبدء المحادثة</p>
+    </div>
+
+    <!-- Chat Widget -->
+    <div id="wadaq-chat-widget">
+        <div id="wadaq-chat-window">
+            <div class="chat-header">
+                <div class="chat-header-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                </div>
+                <div class="chat-header-text">
+                    <h3>مساعد ودق الذكي</h3>
+                    <p>اسألني عن أي شيء قانوني</p>
+                </div>
+            </div>
+            <div class="chat-messages" id="wadaq-chat-messages">
+                <div class="welcome-message">
+                    <h4>مرحباً بك! 👋</h4>
+                    <p>أنا مساعد ودق الذكي، يمكنني مساعدتك في البحث عن المعلومات القانونية وتلخيص المقالات والإجابة على أسئلتك.</p>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" id="wadaq-chat-input" placeholder="اكتب سؤالك هنا..." />
+                <button id="wadaq-chat-send">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </div>
+        </div>
+        <button id="wadaq-chat-toggle">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+        </button>
+    </div>
+
+    <script>
+        // Configuration - Change this to your API URL
+        const WADAQ_API_URL = 'http://localhost:8001';
+
+        // DOM Elements
+        const chatWidget = document.getElementById('wadaq-chat-widget');
+        const chatToggle = document.getElementById('wadaq-chat-toggle');
+        const chatWindow = document.getElementById('wadaq-chat-window');
+        const chatMessages = document.getElementById('wadaq-chat-messages');
+        const chatInput = document.getElementById('wadaq-chat-input');
+        const chatSend = document.getElementById('wadaq-chat-send');
+
+        let isOpen = false;
+        let conversationHistory = [];
+
+        // Toggle chat window
+        chatToggle.addEventListener('click', () => {
+            isOpen = !isOpen;
+            chatWindow.classList.toggle('open', isOpen);
+            if (isOpen) {
+                chatInput.focus();
+            }
+        });
+
+        // Send message
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Disable input
+            chatInput.disabled = true;
+            chatSend.disabled = true;
+
+            // Add user message to chat
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Show typing indicator
+            const typingId = showTyping();
+
+            try {
+                const response = await fetch(`${WADAQ_API_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_history: conversationHistory
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+
+                // Remove typing indicator
+                removeTyping(typingId);
+
+                // Add bot response
+                addMessage(data.answer, 'bot', data.sources);
+
+                // Update conversation history
+                conversationHistory.push(
+                    { role: 'user', content: message },
+                    { role: 'assistant', content: data.answer }
+                );
+
+            } catch (error) {
+                console.error('Error:', error);
+                removeTyping(typingId);
+                addMessage('عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.', 'bot');
+            }
+
+            // Re-enable input
+            chatInput.disabled = false;
+            chatSend.disabled = false;
+            chatInput.focus();
+        }
+
+        // Add message to chat
+        function addMessage(text, type, sources = []) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            let html = `<div class="message-text">${formatText(text)}</div>`;
+
+            if (sources && sources.length > 0) {
+                html += `
+                    <div class="sources">
+                        <div class="sources-title">📚 المصادر:</div>
+                        ${sources.map(s => `
+                            <a href="${s.url}" target="_blank" class="source-link">
+                                ${s.title} (${s.section})
+                            </a>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            messageDiv.innerHTML = html;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Format text with basic markdown
+        function formatText(text) {
+            return text
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>');
+        }
+
+        // Show typing indicator
+        function showTyping() {
+            const id = 'typing-' + Date.now();
+            const typingDiv = document.createElement('div');
+            typingDiv.id = id;
+            typingDiv.className = 'typing-indicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return id;
+        }
+
+        // Remove typing indicator
+        function removeTyping(id) {
+            const typing = document.getElementById(id);
+            if (typing) typing.remove();
+        }
+
+        // Event listeners
+        chatSend.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
